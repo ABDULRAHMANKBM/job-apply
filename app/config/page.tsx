@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from 'react';
-import AuthBox, { useAdminToken } from '@/components/AuthBox';
 import type { AppConfig } from '@/lib/types';
 import { providerRegistry, providerDefaults } from '@/lib/providerRegistry';
 
@@ -17,16 +16,15 @@ const emptyConfig: AppConfig = {
 };
 
 export default function ConfigPage() {
-  const { token } = useAdminToken();
   const [config, setConfig] = useState<AppConfig>(emptyConfig);
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
 
-  useEffect(() => { if (token) load(); }, [token]);
+  useEffect(() => { load(); }, []);
 
   async function load() {
     setError('');
-    const res = await fetch('/api/config', { headers: { Authorization: `Bearer ${token}` } });
+    const res = await fetch('/api/config');
     const json = await res.json();
     if (!res.ok) { setError(json.error || 'Failed to load config'); return; }
     setConfig({ ...emptyConfig, ...json, providers: { ...providerDefaults, ...(json.providers || {}) } });
@@ -36,7 +34,7 @@ export default function ConfigPage() {
     setMessage(''); setError('');
     const res = await fetch('/api/config', {
       method: 'PUT',
-      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(config)
     });
     const json = await res.json();
@@ -92,9 +90,8 @@ export default function ConfigPage() {
             );
           })}
         </div>
-        <div className="row" style={{ marginTop: 16 }}><button className="btn" onClick={save} disabled={!token}>Save config</button><button className="btn secondary" onClick={load} disabled={!token}>Reload</button></div>
+        <div className="row" style={{ marginTop: 16 }}><button className="btn" onClick={save}>Save config</button><button className="btn secondary" onClick={load}>Reload</button></div>
       </div>
-      <AuthBox />
       {message && <div className="card"><span className="badge green">{message}</span></div>}
       {error && <div className="notice">{error}</div>}
     </main>

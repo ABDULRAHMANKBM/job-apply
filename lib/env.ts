@@ -6,6 +6,8 @@ function required(name: string): string {
 
 export const env = {
   adminToken: () => required('ADMIN_TOKEN'),
+  adminEmail: () => required('ADMIN_EMAIL'),
+  adminPassword: () => required('ADMIN_PASSWORD'),
   cronSecret: () => required('CRON_SECRET'),
   appUrl: () => process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000',
   supabaseUrl: () => required('NEXT_PUBLIC_SUPABASE_URL'),

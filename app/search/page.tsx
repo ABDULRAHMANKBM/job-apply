@@ -1,14 +1,12 @@
 "use client";
 
 import { useEffect, useMemo, useState } from 'react';
-import AuthBox, { useAdminToken } from '@/components/AuthBox';
 import JobCard from '@/components/JobCard';
 import type { Job } from '@/lib/types';
 
 type SortValue = 'published_desc' | 'published_asc' | 'created_desc' | 'created_asc' | 'score_desc' | 'score_asc';
 
 export default function SearchPage() {
-  const { token } = useAdminToken();
   const [query, setQuery] = useState('react typescript node remote');
   const [location, setLocation] = useState('remote');
   const [notify, setNotify] = useState(true);
@@ -32,11 +30,10 @@ export default function SearchPage() {
   }, [nameSearch, dateFrom, dateTo, sort]);
 
   async function loadJobs() {
-    if (!token) return;
     setListLoading(true);
     setError('');
     try {
-      const res = await fetch(`/api/jobs?${qs}`, { headers: { Authorization: `Bearer ${token}` } });
+      const res = await fetch(`/api/jobs?${qs}`);
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || 'Failed to load jobs');
       setJobs(json);
@@ -44,14 +41,14 @@ export default function SearchPage() {
     finally { setListLoading(false); }
   }
 
-  useEffect(() => { loadJobs(); }, [token, qs]);
+  useEffect(() => { loadJobs(); }, [qs]);
 
   async function runSearch() {
     setLoading(true); setError(''); setResult(null);
     try {
       const res = await fetch('/api/search', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ query, location, notify })
       });
       const json = await res.json();
@@ -73,11 +70,10 @@ export default function SearchPage() {
         </div>
         <div className="row" style={{ marginTop: 14 }}>
           <label className="row"><input type="checkbox" checked={notify} onChange={e => setNotify(e.target.checked)} /> Send Telegram notifications</label>
-          <button className="btn" onClick={runSearch} disabled={loading || !token}>{loading ? 'Searching...' : 'Search jobs'}</button>
+          <button className="btn" onClick={runSearch} disabled={loading}>{loading ? 'Searching...' : 'Search jobs'}</button>
         </div>
       </div>
 
-      <AuthBox />
 
       <div className="card">
         <div className="job-head">
@@ -85,7 +81,7 @@ export default function SearchPage() {
             <h2>Jobs list</h2>
             <p className="muted">This list comes from your database. After a live search, duplicate matches are still shown here from the saved DB copy.</p>
           </div>
-          <button className="btn secondary" onClick={loadJobs} disabled={listLoading || !token}>{listLoading ? 'Refreshing...' : 'Refresh'}</button>
+          <button className="btn secondary" onClick={loadJobs} disabled={listLoading}>{listLoading ? 'Refreshing...' : 'Refresh'}</button>
         </div>
         <div className="grid grid-4 filters">
           <div className="field"><label>Search by title/company</label><input className="input" value={nameSearch} onChange={e => setNameSearch(e.target.value)} placeholder="React, company, source..." /></div>

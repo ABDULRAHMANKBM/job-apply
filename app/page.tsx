@@ -1,5 +1,4 @@
 import { listJobs } from '@/lib/jobs';
-import AuthBox from '@/components/AuthBox';
 import JobCard from '@/components/JobCard';
 
 export const dynamic = 'force-dynamic';
@@ -31,7 +30,6 @@ export default async function HomePage() {
           </div>
         </div>
       </section>
-      <AuthBox />
       {error ? <div className="notice">Database not ready yet: {error}. Run supabase/schema.sql first.</div> : null}
       <section className="grid">
         <h2>Latest jobs</h2>

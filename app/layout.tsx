@@ -1,5 +1,6 @@
 import './globals.css';
 import type { ReactNode } from 'react';
+import AppNav from '@/components/AppNav';
 
 export const metadata = {
   title: 'JobPilot AI',
@@ -10,10 +11,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en">
       <body>
-        <nav className="topbar">
-          <a href="/" className="brand">JobPilot AI</a>
-          <div className="navlinks"><a href="/search">Search</a><a href="/config">Config</a></div>
-        </nav>
+        <AppNav />
         {children}
       </body>
     </html>

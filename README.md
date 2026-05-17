@@ -76,3 +76,19 @@ npm run migrate
 ```
 
 Read `MIGRATIONS.md` and `docs/ENVIRONMENT.md` before deployment.
+
+## Admin login protection
+
+The website is admin-only. Visitors are redirected to `/login` until they authenticate.
+
+Add these values to `.env.local` and to Vercel Environment Variables:
+
+```env
+ADMIN_EMAIL=abdulrahman.alkasar@gmail.com
+ADMIN_PASSWORD=your-admin-password
+ADMIN_TOKEN=long-random-session-secret
+```
+
+`ADMIN_TOKEN` is still required. It is used as the protected admin session cookie value and can still be used as a Bearer token for API calls.
+
+After changing any of these values, restart the Next.js server.
