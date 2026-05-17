@@ -1,0 +1,17 @@
+name: JobPilot scheduled discovery
+on:
+  schedule:
+    - cron: "0 */6 * * *"
+  workflow_dispatch:
+jobs:
+  discover:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Call discovery endpoint
+        run: |
+          curl -sS -X POST "$JOBPILOT_APP_URL/api/cron/discover" \
+            -H "Authorization: Bearer $CRON_SECRET" \
+            -H "Content-Type: application/json"
+        env:
+          JOBPILOT_APP_URL: ${{ secrets.JOBPILOT_APP_URL }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
